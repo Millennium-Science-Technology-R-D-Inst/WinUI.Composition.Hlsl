@@ -57,6 +57,10 @@ NuGet 包最低依赖 **Windows App SDK 1.6**，并提供 **x86、x64、ARM64** 
 
 Custom shader backend 依赖未公开的 Composition 私有实现 ABI。遇到无法安全识别的布局时会 fail closed，而不是继续向未知私有结构写入猜测数据。实现细节、支持边界和运行时安全约束见 [整体架构](docs/architecture.md) 与 [Runtime safety](docs/design/runtime-safety.md)。
 
+> [!IMPORTANT]
+> 鉴于以上原因，建议对 windows app sdk 采用自包含构建以固定版本，避免系统集成版本自动更新出现未知问题，这可以保证运行版本的可控和稳定性。已在 2.6.4 版本观察到微软破坏性更新 WinUI 3 系统框架包造成所有软件的严重问题，见[microsoft/microsoft-ui-xaml#12434](https://github.com/microsoft/microsoft-ui-xaml/issues/12434)。
+虽然这样建议如此，但是使用框架包而非自包含构建也是可以接受的，自包含会显著增长应用的体积，你可以根据用户的使用场景需要选择：例如大部分游戏用户的电脑上是精简纯净的，无法支持使用打包应用的框架包。大部分情况下微软保证不会破坏同一 major 版本的 API，但是微软在历史上也常常破坏。对于不同 major 版本倒是在 WinUI 3 中应该没有任何保证了，毕竟是按 major 版本动态解析最新依赖的。
+
 ## 当前主要能力
 
 - linked `Color` / `Sampler` 支持 **1–16 个有序 source**；

@@ -61,6 +61,10 @@ Publication is manual: run **Release** in Actions with one version for NuGet, th
 
 Custom shader execution relies on a private, undocumented Composition implementation ABI. Unsupported layouts fail closed instead of writing guessed private data. See [Architecture](docs/architecture.md) and [Runtime safety](docs/design/runtime-safety.md) for implementation details and support boundaries.
 
+> [!IMPORTANT]
+> Regading the above reasons, it is recommended to use a self-contained build of the Windows App SDK to fix the version and avoid unknown issues caused by automatic updates of the system-integrated version, which can ensure controllability and stability of the running version. In version 2.6.4, it was observed that Microsoft made destructive updates to the WinUI 3 system framework package, causing serious problems for all software, see [microsoft/microsoft-ui-xaml#12434](https://github.com/microsoft/microsoft-ui-xaml/issues/12434).
+Although this recommendation is made, using the framework package instead of a self-contained build is also acceptable. In most cases, Microsoft guarantees that the same major version of the API will not be broken, but Microsoft has often broken it in history. For different major versions, there should be no guarantee in WinUI 3, after all, it is dynamically resolving the latest dependencies according to the major version.
+
 ## Main capabilities
 
 - Linked `Color` and `Sampler` HLSL with **1-16 ordered sources**.
