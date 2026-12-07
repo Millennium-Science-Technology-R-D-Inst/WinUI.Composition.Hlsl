@@ -6,6 +6,8 @@
 #include "Invert.g.h"
 #include "Refraction.g.h"
 
+import winrtplus.Microsoft.UI.Composition.Interop;
+
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Composition;
@@ -16,7 +18,6 @@ using namespace winrt::Windows::Graphics::Capture;
 using namespace winrt::Windows::Graphics::DirectX;
 using namespace winrt::Windows::Graphics::DirectX::Direct3D11;
 using namespace winrt::WinUI::Composition::Hlsl;
-namespace abi = ABI::Microsoft::UI::Composition;
 
 namespace winrt::SurfaceInputSample::implementation
 {
@@ -54,9 +55,9 @@ namespace winrt::SurfaceInputSample::implementation
             reinterpret_cast<::IInspectable**>(put_abi(m_captureDevice))));
 
         auto compositor = ElementCompositionPreview::GetElementVisual(RawHost()).Compositor();
-        auto compositorInterop = compositor.as<abi::ICompositorInterop>();
-        com_ptr<abi::ICompositionGraphicsDevice> graphics;
-        check_hresult(compositorInterop->CreateGraphicsDevice(m_device.get(), graphics.put()));
+        auto compositorInterop = compositor.as<ICompositorInterop>();
+        ICompositionGraphicsDevice graphics{ nullptr };
+        check_hresult(compositorInterop->CreateGraphicsDevice(m_device.get(), &graphics));
         m_graphicsDevice = graphics.as<CompositionGraphicsDevice>();
 
         // Keep the source brush stable when the captured texture changes size.
@@ -112,9 +113,10 @@ namespace winrt::SurfaceInputSample::implementation
         bool resized = !m_surface || m_surfaceSize.Width != size.Width || m_surfaceSize.Height != size.Height;
         auto surface = resized ? m_graphicsDevice.CreateDrawingSurface(
             { static_cast<float>(width), static_cast<float>(height) },
-            DirectXPixelFormat::B8G8R8A8UIntNormalized, DirectXAlphaMode::Ignore) : m_surface;
+            winrt::Microsoft::Graphics::DirectX::DirectXPixelFormat::B8G8R8A8UIntNormalized,
+            winrt::Microsoft::Graphics::DirectX::DirectXAlphaMode::Ignore) : m_surface;
 
-        auto interop = surface.as<abi::ICompositionDrawingSurfaceInterop>();
+        auto interop = surface.as<ICompositionDrawingSurfaceInterop>();
         com_ptr<ID3D11Texture2D> destination;
         POINT offset{};
         check_hresult(interop->BeginDraw(nullptr, __uuidof(ID3D11Texture2D), destination.put_void(), &offset));
@@ -178,7 +180,7 @@ namespace winrt::SurfaceInputSample::implementation
         try
         {
             HWND hwnd{};
-            check_hresult(this->as<IWindowNative>()->get_WindowHandle(&hwnd));
+            check_hresult(m_inner.as<::IWindowNative>()->get_WindowHandle(&hwnd));
             GraphicsCapturePicker picker;
             check_hresult(picker.as<IInitializeWithWindow>()->Initialize(hwnd));
             auto item = co_await picker.PickSingleItemAsync();

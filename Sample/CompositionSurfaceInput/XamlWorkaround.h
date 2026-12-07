@@ -18,7 +18,6 @@
 #include <microsoft.ui.xaml.window.h>
 #include <d3d11.h>
 #include <dxgi.h>
-#include <microsoft.ui.composition.interop.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
 
 // MSVC supports include-then-import for the standard library, but importing a
@@ -89,6 +88,7 @@ import winrt.Windows.Storage;
 import winrt.Windows.Storage.Pickers;
 import winrt.Windows.Storage.Streams;
 
+import winrt.Microsoft.Graphics.DirectX;
 import winrt.Microsoft.UI.Content;
 import winrt.Microsoft.UI.Input;
 import winrt.Microsoft.UI.Composition;

@@ -9,6 +9,11 @@
   <Folder Name="/.github/workflows/"><File Path=".github/workflows/ci.yml" />
     <File Path=".github/workflows/debug-core.yml" />
   </Folder>
+  <Folder Name="/Sample/">
+    <Project Path="Sample/CompositionSurfaceInput/CompositionSurfaceInput.vcxproj" Id="7e1391a6-433d-4d60-b915-70d4ec3d1880">
+      <Platform Solution="*|x86" Project="x64" />
+    </Project>
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cpp/WUILiquidGlassDemo.Hlsl.vcxproj" Id="8bf9eaa4-ea72-409e-a9a9-f140f7540c9a">
       <Deploy />
