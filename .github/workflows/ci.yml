@@ -142,7 +142,7 @@ jobs:
             /t:Build `
             /p:Configuration=Release `
             /p:BuildProjectReferences=false `
-            /p:Platform=x64 `
+            /p:Platform=AnyCPU `
             /p:NuGetAudit=false `
             "/p:WindowsTargetPlatformVersion=$env:WIN_SDK" `
             /m /v:minimal /nologo
@@ -154,7 +154,7 @@ jobs:
             /t:Build `
             /p:Configuration=Release `
             /p:BuildProjectReferences=false `
-            /p:Platform=x64 `
+            /p:Platform=AnyCPU `
             /p:NuGetAudit=false `
             "/p:WindowsTargetPlatformVersion=$env:WIN_SDK" `
             /m /v:minimal /nologo
@@ -214,8 +214,8 @@ jobs:
             'artifacts\ARM64\Release\WinUI.LiquidGlass\WinUI.LiquidGlass.dll'
           )
           foreach ($tfm in $targetFrameworks) {
-            $required += "projection\bin\x64\Release\$tfm\WinUI.Composition.Hlsl.Projection.dll"
-            $required += "projection\bin\x64\Release\$tfm\WinUI.LiquidGlass.Projection.dll"
+            $required += "projection\bin\Release\$tfm\WinUI.Composition.Hlsl.Projection.dll"
+            $required += "projection\bin\Release\$tfm\WinUI.LiquidGlass.Projection.dll"
           }
           foreach ($path in $required) {
             if (!(Test-Path $path)) { throw "Missing package input: $path" }
@@ -225,7 +225,7 @@ jobs:
           # A successful C# build can still produce a 4-KB assembly with no
           # projected WinRT types. Validate every target framework independently.
           foreach ($tfm in $targetFrameworks) {
-            $path = "projection\bin\x64\Release\$tfm\WinUI.LiquidGlass.Projection.dll"
+            $path = "projection\bin\Release\$tfm\WinUI.LiquidGlass.Projection.dll"
             $projection = Get-Item $path
             if ($projection.Length -lt 16384) {
               throw "WinUI.LiquidGlass.Projection.dll for $tfm is suspiciously small ($($projection.Length) bytes)."
@@ -269,6 +269,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.Reflection.Metadata
           $targetFrameworks = @('net10.0-windows10.0.26100.0')
           foreach ($id in @('WinUI.Composition.Hlsl', 'WinUI.LiquidGlass')) {
             $packagePath = (Resolve-Path "artifacts\packages\$id.$env:PACKAGE_VERSION.nupkg").Path
@@ -284,6 +285,27 @@ jobs:
                 foreach ($entry in $expected) {
                   if ($entries -notcontains $entry) { throw "Missing NuGet asset in $id for $tfm`: $entry" }
                 }
+
+                $projectionPath = "lib/$tfm/$id.Projection.dll"
+                $entryStream = $zip.GetEntry($projectionPath).Open()
+                $image = [IO.MemoryStream]::new()
+                try {
+                  $entryStream.CopyTo($image)
+                  $image.Position = 0
+                  $reader = [System.Reflection.PortableExecutable.PEReader]::new($image)
+                  try {
+                    $machine = $reader.PEHeaders.CoffHeader.Machine
+                    $flags = $reader.PEHeaders.CorHeader.Flags
+                    if ($machine -ne 'I386' -or $flags -ne 'ILOnly') {
+                      throw "$projectionPath in $id must be AnyCPU. PE machine: $machine. CLR flags: $flags."
+                    }
+                  } finally {
+                    $reader.Dispose()
+                  }
+                } finally {
+                  $image.Dispose()
+                  $entryStream.Dispose()
+                }
               }
               Write-Host "Verified $id managed assets for $($targetFrameworks -join ', ')"
             } finally {
@@ -298,9 +320,17 @@ jobs:
           path: artifacts/packages/*.nupkg
 
   build-csharp-demo:
-    name: Build C# package consumers from packed NuGet
+    name: Build C# package consumers from packed NuGet (${{ matrix.platform }})
     needs: pack-nuget
     runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x64
+            configuration: Debug
+          - platform: ARM64
+            configuration: Release
     env:
       PACKAGE_VERSION: ${{ needs.pack-nuget.outputs.package-version }}
 
@@ -348,7 +378,8 @@ jobs:
           & $env:MSBUILD `
             'tests\CSharp\HlslCSharpConsumer.csproj' `
             /restore /t:Build `
-            /p:Configuration=Debug /p:Platform=x64 /p:NuGetAudit=false `
+            /p:Configuration=${{ matrix.configuration }} /p:Platform=${{ matrix.platform }} /p:NuGetAudit=false `
+            '/warnAsError:MSB3270;CS8012' `
             /p:GenerateAppxPackageOnBuild=false `
             "/p:RestoreConfigFile=$((Resolve-Path 'NuGet.CI.Config').Path)" `
             "/p:WindowsTargetPlatformVersion=$env:WIN_SDK" `
@@ -361,7 +392,8 @@ jobs:
           & $env:MSBUILD `
             'tests\CSharp\LiquidGlassConsumer\LiquidGlassConsumer.csproj' `
             /restore /t:Build `
-            /p:Configuration=Debug /p:Platform=x64 /p:NuGetAudit=false `
+            /p:Configuration=${{ matrix.configuration }} /p:Platform=${{ matrix.platform }} /p:NuGetAudit=false `
+            '/warnAsError:MSB3270;CS8012' `
             /p:GenerateAppxPackageOnBuild=false `
             "/p:LiquidGlassPackageVersion=$env:PACKAGE_VERSION" `
             "/p:RestoreConfigFile=$((Resolve-Path 'NuGet.CI.Config').Path)" `
