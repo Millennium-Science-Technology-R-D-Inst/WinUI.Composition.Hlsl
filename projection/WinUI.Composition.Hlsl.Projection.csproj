@@ -25,7 +25,7 @@
 		<ProjectReference Include="../src/WinUI.Composition.Hlsl/WinUI.Composition.Hlsl.vcxproj"
 		                  SetPlatform="Platform=$(HlslNativePlatform)"/>
 	</ItemGroup>
-	<Target Name="BuildNativeRuntimesForPack" BeforeTargets="Pack">
+	<Target Name="BuildNativeRuntimesForPack" BeforeTargets="GenerateNuspec">
 		<MSBuild
 		  Projects="../src/WinUI.Composition.Hlsl/WinUI.Composition.Hlsl.vcxproj"
 		  Targets="Build"
