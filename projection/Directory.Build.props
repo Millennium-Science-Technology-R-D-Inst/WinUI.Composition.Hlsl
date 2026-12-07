@@ -1,5 +1,10 @@
 <Project>
   <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <!-- The same managed projections are shared by every native runtime in the packages. -->
+    <Platforms>AnyCPU;x64;ARM64;x86</Platforms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
   <!-- These projects share a directory, but must not overwrite one another's
        project.assets.json and NuGet-generated imports during restore. -->
   <PropertyGroup>

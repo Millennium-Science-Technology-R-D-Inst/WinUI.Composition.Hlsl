@@ -30,7 +30,7 @@
     <file src="artifacts\x64\Release\WinUI.LiquidGlass\WinUI.LiquidGlass.winmd" target="lib\native"/>
     <file src="artifacts\x64\Release\WinUI.LiquidGlass\WinUI.LiquidGlass.pri" target="lib\native"/>
 
-    <file src="projection\bin\x64\Release\net10.0-windows10.0.26100.0\WinUI.LiquidGlass.Projection.dll" target="lib\net10.0-windows10.0.26100.0"/>
+    <file src="projection\bin\Release\net10.0-windows10.0.26100.0\WinUI.LiquidGlass.Projection.dll" target="lib\net10.0-windows10.0.26100.0"/>
     <file src="artifacts\x64\Release\WinUI.LiquidGlass\WinUI.LiquidGlass.pri" target="lib\net10.0-windows10.0.26100.0\WinUI.LiquidGlass.Projection.pri"/>
 
     <file src="artifacts\x64\Release\WinUI.LiquidGlass\WinUI.LiquidGlass.dll" target="runtimes\win-x64\native"/>

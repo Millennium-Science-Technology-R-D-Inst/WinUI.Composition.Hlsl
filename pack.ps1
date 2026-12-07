@@ -8,7 +8,8 @@ $start.UseShellExecute=$false
 $start.WorkingDirectory=$PSScriptRoot
 $start.Environment.Clear()
 foreach($entry in [Environment]::GetEnvironmentVariables().GetEnumerator()){$start.Environment[$entry.Key]=$entry.Value}
-$start.Arguments="projection\WinUI.Composition.Hlsl.Projection.csproj /restore /t:Pack /p:Configuration=Release /p:Platform=$Platform /p:NuGetAudit=false /m /nologo /v:minimal /fl /flp:logfile=pack.log;verbosity=minimal"
+$nativePlatform = if ($Platform -eq 'x86') { 'Win32' } else { $Platform }
+$start.Arguments="projection\WinUI.Composition.Hlsl.Projection.csproj /restore /t:Pack /p:Configuration=Release /p:Platform=AnyCPU /p:HlslNativePlatform=$nativePlatform /p:NuGetAudit=false /m /nologo /v:minimal /fl /flp:logfile=pack.log;verbosity=minimal"
 if($Offline){$start.Arguments+=" /p:RestoreSources=$env:USERPROFILE\.nuget\packages /p:RestorePackagesPath=$env:USERPROFILE\.nuget\packages"}
 $process=[Diagnostics.Process]::Start($start)
 $process.WaitForExit()
