@@ -9,7 +9,6 @@
     <AssemblyName>WinUI.LiquidGlass.Projection</AssemblyName>
     <CsWinRTIncludes>WinUI.LiquidGlass</CsWinRTIncludes>
     <CsWinRTGeneratedFilesDir>$(BaseIntermediateOutputPath)$(MSBuildProjectName)\$(Configuration)\$(Platform)\$(TargetFramework)\Generated\</CsWinRTGeneratedFilesDir>
-    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
     <NoWarn>$(NoWarn);NU1701</NoWarn>
 
     <!--
