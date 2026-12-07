@@ -62,6 +62,9 @@ internal static class ApiSurfaceCompile
             ShapeRoundness = 5.0f,
             RasterizationScale = 1.5f,
         };
+        glassMaterial.SourceBrush = compositor.CreateColorBrush();
+        _ = glassMaterial.SourceBrush;
+        glassMaterial.SourceBrush = null;
         _ = glassMaterial.ShapeRoundness;
         _ = glassMaterial.RasterizationScale;
         var glassBrush = new LiquidGlassBrush

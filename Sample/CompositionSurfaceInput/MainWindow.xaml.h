@@ -8,6 +8,7 @@ namespace winrt::SurfaceInputSample::implementation
         MainWindow() = default;
         void OnLoaded(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnPickClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnLiveBackgroundClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnStopClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnPatternClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnEffectClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -15,7 +16,9 @@ namespace winrt::SurfaceInputSample::implementation
     private:
         void InitializeGraphics();
         void ShowPattern();
-        void Upload(ID3D11Texture2D* texture, Windows::Graphics::SizeInt32 size);
+        void Upload(ID3D11Texture2D* texture, Windows::Graphics::SizeInt32 size, UINT sourceX = 0, UINT sourceY = 0);
+        void ApplyEffect(unsigned int mode);
+        std::optional<RECT> GetBackgroundCrop(Windows::Graphics::SizeInt32 size);
         void StartCapture(Windows::Graphics::Capture::GraphicsCaptureItem const& item);
         void StopCapture();
         void PollFrame();
@@ -32,10 +35,16 @@ namespace winrt::SurfaceInputSample::implementation
         Microsoft::UI::Composition::SpriteVisual m_effectVisual{ nullptr };
         WinUI::Composition::Hlsl::HlslEffectBrush m_invert{ nullptr };
         WinUI::Composition::Hlsl::HlslEffectBrush m_refraction{ nullptr };
+        WinUI::Composition::Hlsl::LiquidGlassMaterial m_glass{ nullptr };
         Microsoft::UI::Dispatching::DispatcherQueueTimer m_timer{ nullptr };
         Windows::Graphics::Capture::GraphicsCaptureItem m_item{ nullptr };
         Windows::Graphics::Capture::Direct3D11CaptureFramePool m_pool{ nullptr };
         Windows::Graphics::Capture::GraphicsCaptureSession m_session{ nullptr };
+        Windows::Graphics::Capture::Direct3D11CaptureFrame m_latestScreenFrame{ nullptr };
+        HWND m_captureHwnd{};
+        HMONITOR m_backgroundMonitor{};
+        DWORD m_previousAffinity{};
+        std::optional<RECT> m_lastCrop;
         winrt::event_token m_itemClosed{};
         std::shared_ptr<std::atomic_bool> m_targetClosed;
         Windows::Graphics::SizeInt32 m_surfaceSize{};
@@ -43,7 +52,7 @@ namespace winrt::SurfaceInputSample::implementation
         bool m_initialized{};
         bool m_closed{};
         bool m_picking{};
-        bool m_refract{};
+        unsigned int m_effectMode{};
     };
 }
 

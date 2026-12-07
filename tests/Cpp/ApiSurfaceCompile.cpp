@@ -56,6 +56,9 @@ float4 Shade(float2 uv, float4 samplerDataExt)
 
 		// Keep liquid-glass public shape/DPI parameters in the consumer compile graph.
 		auto glassMaterial = LiquidGlassMaterial(compositor);
+		glassMaterial.SourceBrush(compositor.CreateColorBrush());
+		(void)glassMaterial.SourceBrush();
+		glassMaterial.SourceBrush(nullptr);
 		glassMaterial.ShapeRoundness(5.0f);
 		glassMaterial.RasterizationScale(1.5f);
 		(void)glassMaterial.ShapeRoundness();

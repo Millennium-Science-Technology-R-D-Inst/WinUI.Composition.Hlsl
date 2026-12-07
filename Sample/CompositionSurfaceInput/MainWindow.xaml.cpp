@@ -38,6 +38,7 @@ namespace winrt::SurfaceInputSample::implementation
             InitializeGraphics();
             ShowPattern();
             PickButton().IsEnabled(GraphicsCaptureSession::IsSupported());
+            LiveBackgroundButton().IsEnabled(GraphicsCaptureSession::IsSupported());
             PatternButton().IsEnabled(true);
             EffectButton().IsEnabled(true);
         }
@@ -97,14 +98,15 @@ namespace winrt::SurfaceInputSample::implementation
         });
     }
 
-    void MainWindow::Upload(ID3D11Texture2D* texture, SizeInt32 size)
+    void MainWindow::Upload(ID3D11Texture2D* texture, SizeInt32 size, UINT sourceX, UINT sourceY)
     {
         if (size.Width <= 0 || size.Height <= 0) return;
         D3D11_TEXTURE2D_DESC sourceDesc{};
         texture->GetDesc(&sourceDesc);
         auto width = static_cast<UINT>(size.Width);
         auto height = static_cast<UINT>(size.Height);
-        if (width > sourceDesc.Width || height > sourceDesc.Height ||
+        if (sourceX > sourceDesc.Width || sourceY > sourceDesc.Height ||
+            width > sourceDesc.Width - sourceX || height > sourceDesc.Height - sourceY ||
             sourceDesc.Format != DXGI_FORMAT_B8G8R8A8_UNORM)
         {
             throw hresult_invalid_argument(L"Unsupported source texture dimensions or format.");
@@ -122,7 +124,7 @@ namespace winrt::SurfaceInputSample::implementation
         check_hresult(interop->BeginDraw(nullptr, __uuidof(ID3D11Texture2D), destination.put_void(), &offset));
         // The destination can be an atlas texture: the returned offset is essential.
         // Copy only ContentSize, not the potentially larger capture-frame allocation.
-        D3D11_BOX box{ 0, 0, 0, width, height, 1 };
+        D3D11_BOX box{ sourceX, sourceY, 0, sourceX + width, sourceY + height, 1 };
         m_context->CopySubresourceRegion(destination.get(), 0,
             static_cast<UINT>(offset.x), static_cast<UINT>(offset.y), 0, texture, 0, &box);
         destination = nullptr;
@@ -171,12 +173,79 @@ namespace winrt::SurfaceInputSample::implementation
 
     void MainWindow::OnPickClick(IInspectable const&, RoutedEventArgs const&) { PickAsync(); }
 
+    void MainWindow::OnLiveBackgroundClick(IInspectable const&, RoutedEventArgs const&)
+    {
+        if (m_closed || m_picking) return;
+        try
+        {
+            StopCapture();
+            HWND hwnd{};
+            check_hresult(m_inner.as<::IWindowNative>()->get_WindowHandle(&hwnd));
+            auto const monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL);
+            if (!monitor) throw hresult_error(E_FAIL, L"No display for the sample window.");
+            DWORD previousAffinity{};
+            check_bool(GetWindowDisplayAffinity(hwnd, &previousAffinity));
+            // Exclude only this demo HWND. Keep Windows' indicator for the captured display.
+            check_bool(SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE));
+            m_captureHwnd = hwnd;
+            m_backgroundMonitor = monitor;
+            m_previousAffinity = previousAffinity;
+
+            auto factory = get_activation_factory<GraphicsCaptureItem, ::IGraphicsCaptureItemInterop>();
+            GraphicsCaptureItem item{ nullptr };
+            check_hresult(factory->CreateForMonitor(monitor, guid_of<GraphicsCaptureItem>(), put_abi(item)));
+            ApplyEffect(2);
+            StartCapture(item);
+            EffectButton().IsEnabled(false);
+            Status().Text(L"Live background: move this window over other content on this display. Press Stop to end capture.");
+        }
+        catch (hresult_error const& e)
+        {
+            StopCapture();
+            ShowError(e);
+        }
+    }
+
+    std::optional<RECT> MainWindow::GetBackgroundCrop(SizeInt32 size)
+    {
+        MONITORINFO info{};
+        info.cbSize = sizeof(info);
+        if (!m_captureHwnd || IsIconic(m_captureHwnd) ||
+            MonitorFromWindow(m_captureHwnd, MONITOR_DEFAULTTONULL) != m_backgroundMonitor ||
+            !GetMonitorInfoW(m_backgroundMonitor, &info))
+            return std::nullopt;
+
+        auto const& monitor = info.rcMonitor;
+        if (size.Width != monitor.right - monitor.left || size.Height != monitor.bottom - monitor.top)
+            return std::nullopt;
+
+        auto const host = EffectHost();
+        if (host.ActualWidth() <= 0 || host.ActualHeight() <= 0) return std::nullopt;
+        auto const point = host.TransformToVisual(Root()).TransformPoint({ 0, 0 });
+        auto const scale = Root().XamlRoot().RasterizationScale();
+        POINT origin{};
+        if (!ClientToScreen(m_captureHwnd, &origin)) return std::nullopt;
+        auto const x = origin.x - monitor.left;
+        auto const y = origin.y - monitor.top;
+        RECT crop{
+            x + static_cast<LONG>(std::lround(point.X * scale)),
+            y + static_cast<LONG>(std::lround(point.Y * scale)),
+            x + static_cast<LONG>(std::lround((point.X + host.ActualWidth()) * scale)),
+            y + static_cast<LONG>(std::lround((point.Y + host.ActualHeight()) * scale))
+        };
+        if (crop.left < 0 || crop.top < 0 || crop.right > size.Width || crop.bottom > size.Height ||
+            crop.left >= crop.right || crop.top >= crop.bottom)
+            return std::nullopt;
+        return crop;
+    }
+
     fire_and_forget MainWindow::PickAsync()
     {
         if (m_picking || m_closed) co_return;
         auto lifetime = get_strong();
         m_picking = true;
         PickButton().IsEnabled(false);
+        LiveBackgroundButton().IsEnabled(false);
         try
         {
             HWND hwnd{};
@@ -199,7 +268,11 @@ namespace winrt::SurfaceInputSample::implementation
             }
         }
         m_picking = false;
-        if (!m_closed) PickButton().IsEnabled(true);
+        if (!m_closed)
+        {
+            PickButton().IsEnabled(true);
+            LiveBackgroundButton().IsEnabled(true);
+        }
     }
 
     void MainWindow::StartCapture(GraphicsCaptureItem const& item)
@@ -208,8 +281,9 @@ namespace winrt::SurfaceInputSample::implementation
         m_poolSize = item.Size();
         m_targetClosed = std::make_shared<std::atomic_bool>(false);
         m_itemClosed = m_item.Closed([flag = m_targetClosed](auto const&, auto const&) { flag->store(true); });
+        auto const buffers = m_backgroundMonitor ? 3 : 2;
         m_pool = Direct3D11CaptureFramePool::CreateFreeThreaded(
-            m_captureDevice, DirectXPixelFormat::B8G8R8A8UIntNormalized, 2, m_poolSize);
+            m_captureDevice, DirectXPixelFormat::B8G8R8A8UIntNormalized, buffers, m_poolSize);
         m_session = m_pool.CreateCaptureSession(item);
         m_session.StartCapture();
         m_timer.Start();
@@ -227,25 +301,67 @@ namespace winrt::SurfaceInputSample::implementation
             return;
         }
         auto frame = m_pool.TryGetNextFrame();
-        if (!frame) return;
-        auto size = frame.ContentSize();
+        if (m_backgroundMonitor)
+        {
+            for (int i = 0; i < 2; ++i)
+            {
+                auto next = m_pool.TryGetNextFrame();
+                if (!next) break;
+                frame = std::move(next);
+            }
+        }
+        if (!frame && !m_latestScreenFrame) return;
+        // Keep only the latest desktop frame so moving the glass can recrop even
+        // when the display itself has not produced a new frame.
+        bool const arrived = static_cast<bool>(frame);
+        auto size = arrived ? frame.ContentSize() : m_latestScreenFrame.ContentSize();
         if (size.Width <= 0 || size.Height <= 0) return;
-        if (size.Width != m_poolSize.Width || size.Height != m_poolSize.Height)
+        if (arrived && (size.Width != m_poolSize.Width || size.Height != m_poolSize.Height))
         {
             // Discard old-size frame and release it before reallocating capture buffers.
             frame.Close();
             frame = nullptr;
-            m_pool.Recreate(m_captureDevice, DirectXPixelFormat::B8G8R8A8UIntNormalized, 2, size);
+            m_latestScreenFrame = nullptr;
+            m_lastCrop.reset();
+            m_pool.Recreate(m_captureDevice, DirectXPixelFormat::B8G8R8A8UIntNormalized,
+                m_backgroundMonitor ? 3 : 2, size);
             m_poolSize = size;
             return;
         }
+        std::optional<RECT> crop;
+        if (m_backgroundMonitor)
+        {
+            if (arrived) m_latestScreenFrame = frame;
+            else frame = m_latestScreenFrame;
+            crop = GetBackgroundCrop(size);
+            if (!crop)
+            {
+                if (m_lastCrop || arrived)
+                    Status().Text(L"Keep the glass panel on the captured display. Last texture retained.");
+                m_lastCrop.reset();
+                return;
+            }
+            if (!arrived && m_lastCrop && EqualRect(&*m_lastCrop, &*crop)) return;
+            if (!m_lastCrop)
+                Status().Text(L"Live background is active. Press Stop to end capture.");
+        }
+
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         com_ptr<ID3D11Texture2D> texture;
         check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D), texture.put_void()));
-        Upload(texture.get(), size);
-        texture = nullptr;
-        access = nullptr;
-        frame.Close();
+        if (crop)
+        {
+            Upload(texture.get(), { crop->right - crop->left, crop->bottom - crop->top },
+                static_cast<UINT>(crop->left), static_cast<UINT>(crop->top));
+            m_lastCrop = crop;
+        }
+        else
+        {
+            Upload(texture.get(), size);
+            texture = nullptr;
+            access = nullptr;
+            frame.Close();
+        }
     }
 
     void MainWindow::StopCapture()
@@ -253,13 +369,23 @@ namespace winrt::SurfaceInputSample::implementation
         if (m_timer) m_timer.Stop();
         if (m_item && m_itemClosed.value) m_item.Closed(m_itemClosed);
         m_itemClosed = {};
+        m_latestScreenFrame = nullptr;
+        m_lastCrop.reset();
         if (m_session) m_session.Close();
         if (m_pool) m_pool.Close();
         m_session = nullptr;
         m_pool = nullptr;
         m_item = nullptr;
         m_targetClosed.reset();
-        if (!m_closed) StopButton().IsEnabled(false);
+        if (m_captureHwnd && IsWindow(m_captureHwnd))
+            SetWindowDisplayAffinity(m_captureHwnd, m_previousAffinity);
+        m_captureHwnd = nullptr;
+        m_backgroundMonitor = nullptr;
+        if (!m_closed)
+        {
+            StopButton().IsEnabled(false);
+            EffectButton().IsEnabled(true);
+        }
     }
 
     void MainWindow::OnStopClick(IInspectable const&, RoutedEventArgs const&)
@@ -280,10 +406,28 @@ namespace winrt::SurfaceInputSample::implementation
 
     void MainWindow::OnEffectClick(IInspectable const&, RoutedEventArgs const&)
     {
-        m_refract = !m_refract;
-        m_effectVisual.Brush(m_refract ? m_refraction.Brush() : m_invert.Brush());
-        EffectLabel().Text(m_refract ? L"HLSL refraction" : L"HLSL inversion");
-        EffectButton().Content(box_value(m_refract ? L"Switch to inversion" : L"Switch to refraction"));
+        try { ApplyEffect((m_effectMode + 1) % 4); }
+        catch (hresult_error const& e) { ShowError(e); }
+    }
+
+    void MainWindow::ApplyEffect(unsigned int next)
+    {
+        if (next >= 2)
+        {
+            if (!m_glass)
+                m_glass = LiquidGlassMaterial(m_effectVisual.Compositor());
+            m_glass.RasterizationScale(static_cast<float>(Root().XamlRoot().RasterizationScale()));
+            m_glass.SourceBrush(next == 2 ? m_sourceBrush.as<CompositionBrush>() : nullptr);
+            m_effectVisual.Brush(m_glass.EffectBrush().Brush());
+        }
+        else
+        {
+            m_effectVisual.Brush(next == 0 ? m_invert.Brush() : m_refraction.Brush());
+        }
+        m_effectMode = next;
+        static constexpr wchar_t const* labels[]{ L"HLSL inversion", L"HLSL refraction",
+            L"Liquid Glass (external source)", L"Liquid Glass (local backdrop)" };
+        EffectLabel().Text(labels[next]);
     }
 
     void MainWindow::ShowError(hresult_error const& error)

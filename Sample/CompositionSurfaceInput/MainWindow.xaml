@@ -11,12 +11,13 @@
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Name="PickButton" Content="Capture a window or display" Click="OnPickClick" IsEnabled="False" />
+            <Button x:Name="LiveBackgroundButton" Content="Capture live background" Click="OnLiveBackgroundClick" IsEnabled="False" />
             <Button x:Name="StopButton" Content="Stop" Click="OnStopClick" IsEnabled="False" />
             <Button x:Name="PatternButton" Content="Test pattern" Click="OnPatternClick" IsEnabled="False" />
-            <Button x:Name="EffectButton" Content="Switch to refraction" Click="OnEffectClick" IsEnabled="False" />
+            <Button x:Name="EffectButton" Content="Next effect" Click="OnEffectClick" IsEnabled="False" />
         </StackPanel>
         <TextBlock Grid.Row="1" TextWrapping="Wrap"
-            Text="Both panels use the same CompositionDrawingSurface. Right: explicit HLSL source, no XAML ImageBrush or backdrop sampling." />
+            Text="External-source modes share the left panel's texture. Cycle to local backdrop to test resetting the Liquid Glass source." />
         <Grid Grid.Row="2" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Grid RowSpacing="8">

@@ -19,6 +19,7 @@
 #include <d3d11.h>
 #include <dxgi.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
+#include <windows.graphics.capture.interop.h>
 
 // MSVC supports include-then-import for the standard library, but importing a
 // module first and then textually including a header that declares the same STL
@@ -31,6 +32,7 @@
 #include <atomic>
 #include <charconv>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
