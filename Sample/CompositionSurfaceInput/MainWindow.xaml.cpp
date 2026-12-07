@@ -5,6 +5,7 @@
 #endif
 #include "Invert.g.h"
 #include "Refraction.g.h"
+#include "LocalizedText.h"
 
 import winrtplus.Microsoft.UI.Composition.Interop;
 
@@ -21,10 +22,24 @@ using namespace winrt::WinUI::Composition::Hlsl;
 
 namespace winrt::SurfaceInputSample::implementation
 {
+    void MainWindow::SetLocalizedText()
+    {
+        PickButton().Content(box_value(sample::Text(IDS_PICK)));
+        LiveBackgroundButton().Content(box_value(sample::Text(IDS_LIVE)));
+        StopButton().Content(box_value(sample::Text(IDS_STOP)));
+        PatternButton().Content(box_value(sample::Text(IDS_PATTERN)));
+        EffectButton().Content(box_value(sample::Text(IDS_NEXT)));
+        HelpText().Text(sample::Text(IDS_HELP));
+        RawLabel().Text(sample::Text(IDS_RAW));
+        EffectLabel().Text(sample::Text(IDS_INVERT));
+        Status().Text(sample::Text(IDS_INIT));
+    }
+
     void MainWindow::OnLoaded(IInspectable const&, RoutedEventArgs const&)
     {
         if (m_initialized || m_closed) return;
         m_initialized = true;
+        SetLocalizedText();
         Closed([weak = get_weak()](auto const&, auto const&)
         {
             if (auto self = weak.get())
@@ -109,7 +124,7 @@ namespace winrt::SurfaceInputSample::implementation
             width > sourceDesc.Width - sourceX || height > sourceDesc.Height - sourceY ||
             sourceDesc.Format != DXGI_FORMAT_B8G8R8A8_UNORM)
         {
-            throw hresult_invalid_argument(L"Unsupported source texture dimensions or format.");
+            throw hresult_invalid_argument(sample::Text(IDS_FORMAT));
         }
 
         bool resized = !m_surface || m_surfaceSize.Width != size.Width || m_surfaceSize.Height != size.Height;
@@ -168,7 +183,7 @@ namespace winrt::SurfaceInputSample::implementation
         com_ptr<ID3D11Texture2D> texture;
         check_hresult(m_device->CreateTexture2D(&desc, &initial, texture.put()));
         Upload(texture.get(), { static_cast<int32_t>(width), static_cast<int32_t>(height) });
-        Status().Text(L"640 x 360 D3D11 test texture. Switch effects or choose a live capture target.");
+        Status().Text(sample::Text(IDS_PATTERN_STATUS));
     }
 
     void MainWindow::OnPickClick(IInspectable const&, RoutedEventArgs const&) { PickAsync(); }
@@ -182,7 +197,7 @@ namespace winrt::SurfaceInputSample::implementation
             HWND hwnd{};
             check_hresult(m_inner.as<::IWindowNative>()->get_WindowHandle(&hwnd));
             auto const monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL);
-            if (!monitor) throw hresult_error(E_FAIL, L"No display for the sample window.");
+            if (!monitor) throw hresult_error(E_FAIL, sample::Text(IDS_NO_DISPLAY));
             DWORD previousAffinity{};
             check_bool(GetWindowDisplayAffinity(hwnd, &previousAffinity));
             // Exclude only this demo HWND. Keep Windows' indicator for the captured display.
@@ -197,7 +212,7 @@ namespace winrt::SurfaceInputSample::implementation
             ApplyEffect(2);
             StartCapture(item);
             EffectButton().IsEnabled(false);
-            Status().Text(L"Live background: move this window over other content on this display. Press Stop to end capture.");
+            Status().Text(sample::Text(IDS_LIVE_START));
         }
         catch (hresult_error const& e)
         {
@@ -288,7 +303,7 @@ namespace winrt::SurfaceInputSample::implementation
         m_session.StartCapture();
         m_timer.Start();
         StopButton().IsEnabled(true);
-        Status().Text(L"Capturing selected target. Resize it or change its contents to test live updates.");
+        Status().Text(sample::Text(IDS_SELECTED));
     }
 
     void MainWindow::PollFrame()
@@ -297,7 +312,7 @@ namespace winrt::SurfaceInputSample::implementation
         if (m_targetClosed && m_targetClosed->load())
         {
             StopCapture();
-            Status().Text(L"Capture target closed. Last texture retained.");
+            Status().Text(sample::Text(IDS_TARGET_CLOSED));
             return;
         }
         auto frame = m_pool.TryGetNextFrame();
@@ -337,13 +352,13 @@ namespace winrt::SurfaceInputSample::implementation
             if (!crop)
             {
                 if (m_lastCrop || arrived)
-                    Status().Text(L"Keep the glass panel on the captured display. Last texture retained.");
+                    Status().Text(sample::Text(IDS_KEEP_DISPLAY));
                 m_lastCrop.reset();
                 return;
             }
             if (!arrived && m_lastCrop && EqualRect(&*m_lastCrop, &*crop)) return;
             if (!m_lastCrop)
-                Status().Text(L"Live background is active. Press Stop to end capture.");
+                Status().Text(sample::Text(IDS_LIVE_ACTIVE));
         }
 
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
@@ -391,7 +406,7 @@ namespace winrt::SurfaceInputSample::implementation
     void MainWindow::OnStopClick(IInspectable const&, RoutedEventArgs const&)
     {
         StopCapture();
-        Status().Text(L"Capture stopped. Last texture retained.");
+        Status().Text(sample::Text(IDS_STOPPED));
     }
 
     void MainWindow::OnPatternClick(IInspectable const&, RoutedEventArgs const&)
@@ -425,14 +440,14 @@ namespace winrt::SurfaceInputSample::implementation
             m_effectVisual.Brush(next == 0 ? m_invert.Brush() : m_refraction.Brush());
         }
         m_effectMode = next;
-        static constexpr wchar_t const* labels[]{ L"HLSL inversion", L"HLSL refraction",
-            L"Liquid Glass (external source)", L"Liquid Glass (local backdrop)" };
-        EffectLabel().Text(labels[next]);
+        static constexpr UINT labels[]{ IDS_INVERT, IDS_REFRACTION, IDS_GLASS_EXTERNAL, IDS_GLASS_LOCAL };
+        EffectLabel().Text(sample::Text(labels[next]));
     }
 
     void MainWindow::ShowError(hresult_error const& error)
     {
-        Status().Text(hstring{ std::format(L"0x{:08X}: {}. Restart the sample if the graphics device was lost.",
-            static_cast<uint32_t>(error.code().value), std::wstring_view{ error.message() }) });
+        Status().Text(hstring{ std::format(L"0x{:08X}: {}\n{}",
+            static_cast<uint32_t>(error.code().value), std::wstring_view{ error.message() },
+            std::wstring_view{ sample::Text(IDS_RESTART) }) });
     }
 }

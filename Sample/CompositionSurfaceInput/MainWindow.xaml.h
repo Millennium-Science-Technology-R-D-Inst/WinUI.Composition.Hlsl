@@ -14,6 +14,7 @@ namespace winrt::SurfaceInputSample::implementation
         void OnEffectClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
     private:
+        void SetLocalizedText();
         void InitializeGraphics();
         void ShowPattern();
         void Upload(ID3D11Texture2D* texture, Windows::Graphics::SizeInt32 size, UINT sourceX = 0, UINT sourceY = 0);

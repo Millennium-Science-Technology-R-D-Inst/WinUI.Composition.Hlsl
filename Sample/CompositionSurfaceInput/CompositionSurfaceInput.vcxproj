@@ -86,6 +86,10 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </ClInclude>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="LocalizedText.h" />
+    <ClInclude Include="SampleResources.h" />
+    <ResourceCompile Include="SampleResources.rc" />
+    <Image Include="CompositionSurfaceInput.ico" />
     <ClInclude Include="XamlWorkaround.h" />
     <ClCompile Include="App.xaml.cpp">
       <DependentUpon>App.xaml</DependentUpon>

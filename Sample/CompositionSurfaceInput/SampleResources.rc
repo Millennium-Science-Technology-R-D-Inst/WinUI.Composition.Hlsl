@@ -1,0 +1,62 @@
+#include <windows.h>
+#include "SampleResources.h"
+#pragma code_page(65001)
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+IDI_SAMPLE ICON "CompositionSurfaceInput.ico"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+STRINGTABLE
+BEGIN
+    IDS_TITLE "Composition surface input"
+    IDS_PICK "Capture a window or display"
+    IDS_LIVE "Capture live background"
+    IDS_STOP "Stop"
+    IDS_PATTERN "Test pattern"
+    IDS_NEXT "Next effect"
+    IDS_HELP "External-source modes share the left panel's texture. Cycle to local backdrop to test resetting the Liquid Glass source."
+    IDS_RAW "Raw texture"
+    IDS_INVERT "HLSL inversion"
+    IDS_REFRACTION "HLSL refraction"
+    IDS_GLASS_EXTERNAL "Liquid Glass (external source)"
+    IDS_GLASS_LOCAL "Liquid Glass (local backdrop)"
+    IDS_INIT "Initializing..."
+    IDS_FORMAT "Unsupported source texture dimensions or format."
+    IDS_PATTERN_STATUS "640 x 360 D3D11 test texture. Switch effects or choose a live capture target."
+    IDS_NO_DISPLAY "No display for the sample window."
+    IDS_LIVE_START "Live background: move this window over other content on this display. Press Stop to end capture."
+    IDS_SELECTED "Capturing selected target. Resize it or change its contents to test live updates."
+    IDS_TARGET_CLOSED "Capture target closed. Last texture retained."
+    IDS_KEEP_DISPLAY "Keep the glass panel on the captured display. Last texture retained."
+    IDS_LIVE_ACTIVE "Live background is active. Press Stop to end capture."
+    IDS_STOPPED "Capture stopped. Last texture retained."
+    IDS_RESTART "Restart the sample if the graphics device was lost."
+END
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+STRINGTABLE
+BEGIN
+    IDS_TITLE "合成表面输入示例"
+    IDS_PICK "捕获窗口或显示器"
+    IDS_LIVE "捕获实时背景"
+    IDS_STOP "停止"
+    IDS_PATTERN "测试图案"
+    IDS_NEXT "切换效果"
+    IDS_HELP "外部源模式使用左侧面板的纹理。切换到本地背景，即可测试重置液态玻璃的输入源。"
+    IDS_RAW "原始纹理"
+    IDS_INVERT "HLSL 反色"
+    IDS_REFRACTION "HLSL 折射"
+    IDS_GLASS_EXTERNAL "液态玻璃（外部源）"
+    IDS_GLASS_LOCAL "液态玻璃（本地背景）"
+    IDS_INIT "正在初始化…"
+    IDS_FORMAT "不支持此输入纹理的尺寸或格式。"
+    IDS_PATTERN_STATUS "640 × 360 D3D11 测试纹理。可切换效果，也可选取实时捕获目标。"
+    IDS_NO_DISPLAY "找不到示例窗口所在的显示器。"
+    IDS_LIVE_START "实时背景：在这台显示器上将窗口拖到其他内容上方。点击「停止」结束捕获。"
+    IDS_SELECTED "正在捕获所选目标。调整目标尺寸或更改内容，即可测试实时更新。"
+    IDS_TARGET_CLOSED "捕获目标已关闭，已保留上一帧纹理。"
+    IDS_KEEP_DISPLAY "请将玻璃面板移回正在捕获的显示器。已保留上一帧纹理。"
+    IDS_LIVE_ACTIVE "实时背景已启用。点击「停止」结束捕获。"
+    IDS_STOPPED "捕获已停止，已保留上一帧纹理。"
+    IDS_RESTART "如果图形设备已丢失，请重启示例。"
+END
