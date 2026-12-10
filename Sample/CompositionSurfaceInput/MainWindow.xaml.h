@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include "MainWindow.g.h"
 
 namespace winrt::SurfaceInputSample::implementation
@@ -14,11 +15,10 @@ namespace winrt::SurfaceInputSample::implementation
         void OnEffectClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
     private:
-        void SetLocalizedText();
         void InitializeGraphics();
         void ShowPattern();
-        void Upload(ID3D11Texture2D* texture, Windows::Graphics::SizeInt32 size, UINT sourceX = 0, UINT sourceY = 0);
-        void ApplyEffect(unsigned int mode);
+        void Upload(ID3D11Texture2D* texture, Windows::Graphics::SizeInt32 size, std::uint32_t sourceX = 0, std::uint32_t sourceY = 0);
+        void ApplyEffect(std::uint32_t mode);
         std::optional<RECT> GetBackgroundCrop(Windows::Graphics::SizeInt32 size);
         void StartCapture(Windows::Graphics::Capture::GraphicsCaptureItem const& item);
         void StopCapture();
@@ -53,7 +53,7 @@ namespace winrt::SurfaceInputSample::implementation
         bool m_initialized{};
         bool m_closed{};
         bool m_picking{};
-        unsigned int m_effectMode{};
+        std::uint32_t m_effectMode{};
     };
 }
 

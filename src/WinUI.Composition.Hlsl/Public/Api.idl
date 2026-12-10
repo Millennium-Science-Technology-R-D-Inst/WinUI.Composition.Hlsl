@@ -130,11 +130,7 @@ namespace WinUI.Composition.Hlsl
         static Microsoft.UI.Xaml.Media.Brush CreateXamlBrush(HlslEffectBrush brush);
         static Microsoft.UI.Xaml.Media.Brush CreateXamlBrushFromCompositionBrush(Microsoft.UI.Composition.CompositionBrush brush);
     }
-    interface ILiquidGlassMaterialSource
-    {
-        Microsoft.UI.Composition.CompositionBrush SourceBrush;
-    }
-    [default_interface] runtimeclass LiquidGlassMaterial : ILiquidGlassMaterialSource
+    [default_interface] runtimeclass LiquidGlassMaterial
     {
         LiquidGlassMaterial(Microsoft.UI.Composition.Compositor compositor);
         HlslEffectBrush EffectBrush{ get; };
@@ -182,7 +178,7 @@ namespace WinUI.Composition.Hlsl
         Single Brightness;
         Single Temperature;
         Single Vibrance;
-
+        Microsoft.UI.Composition.CompositionBrush SourceBrush;
     }
     [default_interface] runtimeclass LiquidGlassBrush : Microsoft.UI.Xaml.Media.XamlCompositionBrushBase
     {

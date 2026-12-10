@@ -5,9 +5,10 @@
 #endif
 #include "Invert.g.h"
 #include "Refraction.g.h"
-#include "LocalizedText.h"
+#include <cstdint>
 
 import winrtplus.Microsoft.UI.Composition.Interop;
+import winrt.Microsoft.Windows.ApplicationModel.Resources;
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -22,24 +23,20 @@ using namespace winrt::WinUI::Composition::Hlsl;
 
 namespace winrt::SurfaceInputSample::implementation
 {
-    void MainWindow::SetLocalizedText()
+    namespace
     {
-        PickButton().Content(box_value(sample::Text(IDS_PICK)));
-        LiveBackgroundButton().Content(box_value(sample::Text(IDS_LIVE)));
-        StopButton().Content(box_value(sample::Text(IDS_STOP)));
-        PatternButton().Content(box_value(sample::Text(IDS_PATTERN)));
-        EffectButton().Content(box_value(sample::Text(IDS_NEXT)));
-        HelpText().Text(sample::Text(IDS_HELP));
-        RawLabel().Text(sample::Text(IDS_RAW));
-        EffectLabel().Text(sample::Text(IDS_INVERT));
-        Status().Text(sample::Text(IDS_INIT));
+        winrt::hstring Text(winrt::hstring const& key)
+        {
+            using winrt::Microsoft::Windows::ApplicationModel::Resources::ResourceLoader;
+            static const ResourceLoader loader{ ResourceLoader::GetDefaultResourceFilePath() };
+            return loader.GetString(key);
+        }
     }
 
     void MainWindow::OnLoaded(IInspectable const&, RoutedEventArgs const&)
     {
         if (m_initialized || m_closed) return;
         m_initialized = true;
-        SetLocalizedText();
         Closed([weak = get_weak()](auto const&, auto const&)
         {
             if (auto self = weak.get())
@@ -113,18 +110,18 @@ namespace winrt::SurfaceInputSample::implementation
         });
     }
 
-    void MainWindow::Upload(ID3D11Texture2D* texture, SizeInt32 size, UINT sourceX, UINT sourceY)
+    void MainWindow::Upload(ID3D11Texture2D* texture, SizeInt32 size, std::uint32_t sourceX, std::uint32_t sourceY)
     {
         if (size.Width <= 0 || size.Height <= 0) return;
         D3D11_TEXTURE2D_DESC sourceDesc{};
         texture->GetDesc(&sourceDesc);
-        auto width = static_cast<UINT>(size.Width);
-        auto height = static_cast<UINT>(size.Height);
+        auto width = static_cast<std::uint32_t>(size.Width);
+        auto height = static_cast<std::uint32_t>(size.Height);
         if (sourceX > sourceDesc.Width || sourceY > sourceDesc.Height ||
             width > sourceDesc.Width - sourceX || height > sourceDesc.Height - sourceY ||
             sourceDesc.Format != DXGI_FORMAT_B8G8R8A8_UNORM)
         {
-            throw hresult_invalid_argument(sample::Text(IDS_FORMAT));
+            throw hresult_invalid_argument(Text(L"UnsupportedTexture"));
         }
 
         bool resized = !m_surface || m_surfaceSize.Width != size.Width || m_surfaceSize.Height != size.Height;
@@ -141,7 +138,7 @@ namespace winrt::SurfaceInputSample::implementation
         // Copy only ContentSize, not the potentially larger capture-frame allocation.
         D3D11_BOX box{ sourceX, sourceY, 0, sourceX + width, sourceY + height, 1 };
         m_context->CopySubresourceRegion(destination.get(), 0,
-            static_cast<UINT>(offset.x), static_cast<UINT>(offset.y), 0, texture, 0, &box);
+            static_cast<std::uint32_t>(offset.x), static_cast<std::uint32_t>(offset.y), 0, texture, 0, &box);
         destination = nullptr;
         check_hresult(interop->EndDraw());
         check_hresult(m_device->GetDeviceRemovedReason());
@@ -156,17 +153,17 @@ namespace winrt::SurfaceInputSample::implementation
 
     void MainWindow::ShowPattern()
     {
-        constexpr UINT width = 640;
-        constexpr UINT height = 360;
+        constexpr std::uint32_t width = 640;
+        constexpr std::uint32_t height = 360;
         // Deterministic BGRA texture; no capture permissions needed to test the input path.
-        std::vector<uint32_t> pixels(width * height);
-        for (UINT y = 0; y < height; ++y)
+        std::vector<std::uint32_t> pixels(width * height);
+        for (std::uint32_t y = 0; y < height; ++y)
         {
-            for (UINT x = 0; x < width; ++x)
+            for (std::uint32_t x = 0; x < width; ++x)
             {
-                UINT r = x * 255 / (width - 1);
-                UINT g = y * 255 / (height - 1);
-                UINT b = ((x / 32 + y / 32) % 2) ? 240 : 32;
+                std::uint32_t r = x * 255 / (width - 1);
+                std::uint32_t g = y * 255 / (height - 1);
+                std::uint32_t b = ((x / 32 + y / 32) % 2) ? 240 : 32;
                 pixels[y * width + x] = 0xff000000u | (r << 16) | (g << 8) | b;
             }
         }
@@ -182,8 +179,8 @@ namespace winrt::SurfaceInputSample::implementation
         D3D11_SUBRESOURCE_DATA initial{ pixels.data(), width * 4, 0 };
         com_ptr<ID3D11Texture2D> texture;
         check_hresult(m_device->CreateTexture2D(&desc, &initial, texture.put()));
-        Upload(texture.get(), { static_cast<int32_t>(width), static_cast<int32_t>(height) });
-        Status().Text(sample::Text(IDS_PATTERN_STATUS));
+        Upload(texture.get(), { static_cast<std::int32_t>(width), static_cast<std::int32_t>(height) });
+        Status().Text(Text(L"PatternStatus"));
     }
 
     void MainWindow::OnPickClick(IInspectable const&, RoutedEventArgs const&) { PickAsync(); }
@@ -197,9 +194,12 @@ namespace winrt::SurfaceInputSample::implementation
             HWND hwnd{};
             check_hresult(m_inner.as<::IWindowNative>()->get_WindowHandle(&hwnd));
             auto const monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL);
-            if (!monitor) throw hresult_error(E_FAIL, sample::Text(IDS_NO_DISPLAY));
-            DWORD previousAffinity{};
-            check_bool(GetWindowDisplayAffinity(hwnd, &previousAffinity));
+            if (!monitor) throw hresult_error(E_FAIL, Text(L"NoDisplay"));
+            // This sample owns the HWND; its default affinity is WDA_NONE.
+            // Non-layered windows can reject the query but still accept the setter.
+            DWORD previousAffinity = WDA_NONE;
+            if (!GetWindowDisplayAffinity(hwnd, &previousAffinity))
+                previousAffinity = WDA_NONE;
             // Exclude only this demo HWND. Keep Windows' indicator for the captured display.
             check_bool(SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE));
             m_captureHwnd = hwnd;
@@ -212,7 +212,7 @@ namespace winrt::SurfaceInputSample::implementation
             ApplyEffect(2);
             StartCapture(item);
             EffectButton().IsEnabled(false);
-            Status().Text(sample::Text(IDS_LIVE_START));
+            Status().Text(Text(L"LiveStart"));
         }
         catch (hresult_error const& e)
         {
@@ -243,10 +243,10 @@ namespace winrt::SurfaceInputSample::implementation
         auto const x = origin.x - monitor.left;
         auto const y = origin.y - monitor.top;
         RECT crop{
-            x + static_cast<LONG>(std::lround(point.X * scale)),
-            y + static_cast<LONG>(std::lround(point.Y * scale)),
-            x + static_cast<LONG>(std::lround((point.X + host.ActualWidth()) * scale)),
-            y + static_cast<LONG>(std::lround((point.Y + host.ActualHeight()) * scale))
+            x + static_cast<std::int32_t>(std::lround(point.X * scale)),
+            y + static_cast<std::int32_t>(std::lround(point.Y * scale)),
+            x + static_cast<std::int32_t>(std::lround((point.X + host.ActualWidth()) * scale)),
+            y + static_cast<std::int32_t>(std::lround((point.Y + host.ActualHeight()) * scale))
         };
         if (crop.left < 0 || crop.top < 0 || crop.right > size.Width || crop.bottom > size.Height ||
             crop.left >= crop.right || crop.top >= crop.bottom)
@@ -303,7 +303,7 @@ namespace winrt::SurfaceInputSample::implementation
         m_session.StartCapture();
         m_timer.Start();
         StopButton().IsEnabled(true);
-        Status().Text(sample::Text(IDS_SELECTED));
+        Status().Text(Text(L"CaptureSelected"));
     }
 
     void MainWindow::PollFrame()
@@ -312,7 +312,7 @@ namespace winrt::SurfaceInputSample::implementation
         if (m_targetClosed && m_targetClosed->load())
         {
             StopCapture();
-            Status().Text(sample::Text(IDS_TARGET_CLOSED));
+            Status().Text(Text(L"TargetClosed"));
             return;
         }
         auto frame = m_pool.TryGetNextFrame();
@@ -352,13 +352,13 @@ namespace winrt::SurfaceInputSample::implementation
             if (!crop)
             {
                 if (m_lastCrop || arrived)
-                    Status().Text(sample::Text(IDS_KEEP_DISPLAY));
+                    Status().Text(Text(L"KeepOnDisplay"));
                 m_lastCrop.reset();
                 return;
             }
             if (!arrived && m_lastCrop && EqualRect(&*m_lastCrop, &*crop)) return;
             if (!m_lastCrop)
-                Status().Text(sample::Text(IDS_LIVE_ACTIVE));
+                Status().Text(Text(L"LiveActive"));
         }
 
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
@@ -367,7 +367,7 @@ namespace winrt::SurfaceInputSample::implementation
         if (crop)
         {
             Upload(texture.get(), { crop->right - crop->left, crop->bottom - crop->top },
-                static_cast<UINT>(crop->left), static_cast<UINT>(crop->top));
+                static_cast<std::uint32_t>(crop->left), static_cast<std::uint32_t>(crop->top));
             m_lastCrop = crop;
         }
         else
@@ -406,7 +406,7 @@ namespace winrt::SurfaceInputSample::implementation
     void MainWindow::OnStopClick(IInspectable const&, RoutedEventArgs const&)
     {
         StopCapture();
-        Status().Text(sample::Text(IDS_STOPPED));
+        Status().Text(Text(L"CaptureStopped"));
     }
 
     void MainWindow::OnPatternClick(IInspectable const&, RoutedEventArgs const&)
@@ -425,7 +425,7 @@ namespace winrt::SurfaceInputSample::implementation
         catch (hresult_error const& e) { ShowError(e); }
     }
 
-    void MainWindow::ApplyEffect(unsigned int next)
+    void MainWindow::ApplyEffect(std::uint32_t next)
     {
         if (next >= 2)
         {
@@ -440,14 +440,14 @@ namespace winrt::SurfaceInputSample::implementation
             m_effectVisual.Brush(next == 0 ? m_invert.Brush() : m_refraction.Brush());
         }
         m_effectMode = next;
-        static constexpr UINT labels[]{ IDS_INVERT, IDS_REFRACTION, IDS_GLASS_EXTERNAL, IDS_GLASS_LOCAL };
-        EffectLabel().Text(sample::Text(labels[next]));
+        static constexpr wchar_t const* labels[]{ L"EffectInvert", L"EffectRefraction", L"EffectGlassExternal", L"EffectGlassLocal" };
+        EffectLabel().Text(Text(labels[next]));
     }
 
     void MainWindow::ShowError(hresult_error const& error)
     {
         Status().Text(hstring{ std::format(L"0x{:08X}: {}\n{}",
-            static_cast<uint32_t>(error.code().value), std::wstring_view{ error.message() },
-            std::wstring_view{ sample::Text(IDS_RESTART) }) });
+            static_cast<std::uint32_t>(error.code().value), std::wstring_view{ error.message() },
+            std::wstring_view{ Text(L"RestartOnDeviceLoss") }) });
     }
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="SampleWindowTitle" xml:space="preserve"><value>合成表面输入示例</value></data>
+  <data name="PickButton.Content" xml:space="preserve"><value>捕获窗口或显示器</value></data>
+  <data name="LiveBackgroundButton.Content" xml:space="preserve"><value>捕获实时背景</value></data>
+  <data name="StopButton.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="PatternButton.Content" xml:space="preserve"><value>测试图案</value></data>
+  <data name="EffectButton.Content" xml:space="preserve"><value>切换效果</value></data>
+  <data name="HelpText.Text" xml:space="preserve"><value>外部源模式使用左侧面板的纹理。切换到本地背景，即可测试重置液态玻璃的输入源。</value></data>
+  <data name="RawLabel.Text" xml:space="preserve"><value>原始纹理</value></data>
+  <data name="EffectLabel.Text" xml:space="preserve"><value>HLSL 反色</value></data>
+  <data name="Status.Text" xml:space="preserve"><value>正在初始化…</value></data>
+  <data name="EffectInvert" xml:space="preserve"><value>HLSL 反色</value></data>
+  <data name="EffectRefraction" xml:space="preserve"><value>HLSL 折射</value></data>
+  <data name="EffectGlassExternal" xml:space="preserve"><value>液态玻璃（外部源）</value></data>
+  <data name="EffectGlassLocal" xml:space="preserve"><value>液态玻璃（本地背景）</value></data>
+  <data name="UnsupportedTexture" xml:space="preserve"><value>不支持此输入纹理的尺寸或格式。</value></data>
+  <data name="PatternStatus" xml:space="preserve"><value>640 × 360 D3D11 测试纹理。可切换效果，也可选取实时捕获目标。</value></data>
+  <data name="NoDisplay" xml:space="preserve"><value>找不到示例窗口所在的显示器。</value></data>
+  <data name="LiveStart" xml:space="preserve"><value>实时背景：在这台显示器上将窗口拖到其他内容上方。点击「停止」结束捕获。</value></data>
+  <data name="CaptureSelected" xml:space="preserve"><value>正在捕获所选目标。调整目标尺寸或更改内容，即可测试实时更新。</value></data>
+  <data name="TargetClosed" xml:space="preserve"><value>捕获目标已关闭，已保留上一帧纹理。</value></data>
+  <data name="KeepOnDisplay" xml:space="preserve"><value>请将玻璃面板移回正在捕获的显示器。已保留上一帧纹理。</value></data>
+  <data name="LiveActive" xml:space="preserve"><value>实时背景已启用。点击「停止」结束捕获。</value></data>
+  <data name="CaptureStopped" xml:space="preserve"><value>捕获已停止，已保留上一帧纹理。</value></data>
+  <data name="RestartOnDeviceLoss" xml:space="preserve"><value>如果图形设备已丢失，请重启示例。</value></data>
+</root>

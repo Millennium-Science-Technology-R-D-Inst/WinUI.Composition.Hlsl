@@ -1,16 +1,20 @@
 #include "XamlWorkaround.h"
 #include "App.xaml.h"
 #include "MainWindow.xaml.h"
-#include "LocalizedText.h"
+#include "SampleResources.h"
 
 import winrt.Microsoft.UI.Windowing;
+import winrt.Microsoft.Windows.ApplicationModel.Resources;
 
 namespace winrt::SurfaceInputSample::implementation
 {
     void App::OnLaunched(Microsoft::UI::Xaml::LaunchActivatedEventArgs const&)
     {
         m_window = winrt::make<MainWindow>();
-        m_window.Title(sample::Text(IDS_TITLE));
+        // The WinUI Window root does not load its Title through x:Uid in this sample.
+        using Microsoft::Windows::ApplicationModel::Resources::ResourceLoader;
+        ResourceLoader resources{ ResourceLoader::GetDefaultResourceFilePath() };
+        m_window.Title(resources.GetString(L"SampleWindowTitle"));
         m_window.SystemBackdrop(Microsoft::UI::Xaml::Media::MicaBackdrop{});
         using namespace Microsoft::UI::Windowing;
         if (auto titleBar = m_window.AppWindow().TitleBar().try_as<IAppWindowTitleBar3>())

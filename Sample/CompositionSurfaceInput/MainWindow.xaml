@@ -9,26 +9,26 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Name="PickButton" Click="OnPickClick" IsEnabled="False" />
-            <Button x:Name="LiveBackgroundButton" Click="OnLiveBackgroundClick" IsEnabled="False" />
-            <Button x:Name="StopButton" Click="OnStopClick" IsEnabled="False" />
-            <Button x:Name="PatternButton" Click="OnPatternClick" IsEnabled="False" />
-            <Button x:Name="EffectButton" Click="OnEffectClick" IsEnabled="False" />
+            <Button x:Name="PickButton" x:Uid="PickButton" Click="OnPickClick" IsEnabled="False" />
+            <Button x:Name="LiveBackgroundButton" x:Uid="LiveBackgroundButton" Click="OnLiveBackgroundClick" IsEnabled="False" />
+            <Button x:Name="StopButton" x:Uid="StopButton" Click="OnStopClick" IsEnabled="False" />
+            <Button x:Name="PatternButton" x:Uid="PatternButton" Click="OnPatternClick" IsEnabled="False" />
+            <Button x:Name="EffectButton" x:Uid="EffectButton" Click="OnEffectClick" IsEnabled="False" />
         </StackPanel>
-        <TextBlock x:Name="HelpText" Grid.Row="1" TextWrapping="Wrap" />
+        <TextBlock x:Name="HelpText" x:Uid="HelpText" Grid.Row="1" TextWrapping="Wrap" />
         <Grid Grid.Row="2" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Grid RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <TextBlock x:Name="RawLabel" />
+                <TextBlock x:Name="RawLabel" x:Uid="RawLabel" />
                 <Grid x:Name="RawHost" Grid.Row="1" Background="Black" />
             </Grid>
             <Grid Grid.Column="1" RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <TextBlock x:Name="EffectLabel" />
+                <TextBlock x:Name="EffectLabel" x:Uid="EffectLabel" />
                 <Grid x:Name="EffectHost" Grid.Row="1" Background="Black" />
             </Grid>
         </Grid>
-        <TextBlock x:Name="Status" Grid.Row="3" TextWrapping="Wrap" />
+        <TextBlock x:Name="Status" x:Uid="Status" Grid.Row="3" TextWrapping="Wrap" />
     </Grid>
 </Window>
