@@ -234,9 +234,9 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 		auto verticalFactory = compositor.CreateEffectFactory(verticalGraph, verticalProperties);
 		auto compositionFactory = compositor.CreateEffectFactory(graph, animatableProperties);
 
-		auto backdropBrush = compositor.CreateBackdropBrush();
+		m_backdropBrush = compositor.CreateBackdropBrush();
 		m_blurHorizontalBrush = horizontalFactory.CreateBrush();
-		m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", backdropBrush);
+		m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", m_backdropBrush);
 		m_blurVerticalBrush = verticalFactory.CreateBrush();
 		m_blurVerticalBrush.SetSourceParameter(L"Backdrop", m_blurHorizontalBrush);
 
@@ -245,7 +245,7 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 		m_effect = factory.CreateBrush();
 		m_postEffect = postFactory.CreateBrush();
 		m_postEffect.SetSource(L"Blurred", m_blurVerticalBrush);
-		m_postEffect.SetSource(L"RawBackdrop", backdropBrush);
+		m_postEffect.SetSource(L"RawBackdrop", m_backdropBrush);
 		m_effect.SetSource(L"Backdrop", m_postEffect.Brush());
 		UpdateRasterizedBlurRadius();
 		m_effect.SetFloat(L"RefractionStrength", m_RefractionStrength);
@@ -325,6 +325,27 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 			m_blurHorizontalBrush,
 			m_blurVerticalBrush,
 			m_BlurRadius * m_RasterizationScale);
+	}
+
+	void LiquidGlassMaterial::SourceBrush(Microsoft::UI::Composition::CompositionBrush const& value)
+	{
+		if (value == m_sourceBrush) return;
+		if (value && value.Compositor() != m_backdropBrush.Compositor())
+			throw hresult_invalid_argument(L"The source belongs to another compositor.");
+
+		Microsoft::UI::Composition::CompositionBrush next = value ? value : m_backdropBrush;
+		Microsoft::UI::Composition::CompositionBrush previous = m_sourceBrush ? m_sourceBrush : m_backdropBrush;
+		m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", next);
+		try
+		{
+			m_postEffect.SetSource(L"RawBackdrop", next);
+		}
+		catch (...)
+		{
+			m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", previous);
+			throw;
+		}
+		m_sourceBrush = value;
 	}
 
 	void LiquidGlassMaterial::BlurRadius(float value)

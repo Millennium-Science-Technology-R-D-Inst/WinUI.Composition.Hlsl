@@ -178,7 +178,7 @@ namespace WinUI.Composition.Hlsl
         Single Brightness;
         Single Temperature;
         Single Vibrance;
-
+        Microsoft.UI.Composition.CompositionBrush SourceBrush;
     }
     [default_interface] runtimeclass LiquidGlassBrush : Microsoft.UI.Xaml.Media.XamlCompositionBrushBase
     {

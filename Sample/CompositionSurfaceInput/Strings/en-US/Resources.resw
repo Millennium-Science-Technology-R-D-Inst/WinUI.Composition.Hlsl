@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="SampleWindowTitle" xml:space="preserve"><value>Composition surface input</value></data>
+  <data name="PickButton.Content" xml:space="preserve"><value>Capture a window or display</value></data>
+  <data name="LiveBackgroundButton.Content" xml:space="preserve"><value>Capture live background</value></data>
+  <data name="StopButton.Content" xml:space="preserve"><value>Stop</value></data>
+  <data name="PatternButton.Content" xml:space="preserve"><value>Test pattern</value></data>
+  <data name="EffectButton.Content" xml:space="preserve"><value>Next effect</value></data>
+  <data name="HelpText.Text" xml:space="preserve"><value>External-source modes share the left panel&apos;s texture. Cycle to local backdrop to test resetting the Liquid Glass source.</value></data>
+  <data name="RawLabel.Text" xml:space="preserve"><value>Raw texture</value></data>
+  <data name="EffectLabel.Text" xml:space="preserve"><value>HLSL inversion</value></data>
+  <data name="Status.Text" xml:space="preserve"><value>Initializing...</value></data>
+  <data name="EffectInvert" xml:space="preserve"><value>HLSL inversion</value></data>
+  <data name="EffectRefraction" xml:space="preserve"><value>HLSL refraction</value></data>
+  <data name="EffectGlassExternal" xml:space="preserve"><value>Liquid Glass (external source)</value></data>
+  <data name="EffectGlassLocal" xml:space="preserve"><value>Liquid Glass (local backdrop)</value></data>
+  <data name="UnsupportedTexture" xml:space="preserve"><value>Unsupported source texture dimensions or format.</value></data>
+  <data name="PatternStatus" xml:space="preserve"><value>640 x 360 D3D11 test texture. Switch effects or choose a live capture target.</value></data>
+  <data name="NoDisplay" xml:space="preserve"><value>No display for the sample window.</value></data>
+  <data name="LiveStart" xml:space="preserve"><value>Live background: move this window over other content on this display. Press Stop to end capture.</value></data>
+  <data name="CaptureSelected" xml:space="preserve"><value>Capturing selected target. Resize it or change its contents to test live updates.</value></data>
+  <data name="TargetClosed" xml:space="preserve"><value>Capture target closed. Last texture retained.</value></data>
+  <data name="KeepOnDisplay" xml:space="preserve"><value>Keep the glass panel on the captured display. Last texture retained.</value></data>
+  <data name="LiveActive" xml:space="preserve"><value>Live background is active. Press Stop to end capture.</value></data>
+  <data name="CaptureStopped" xml:space="preserve"><value>Capture stopped. Last texture retained.</value></data>
+  <data name="RestartOnDeviceLoss" xml:space="preserve"><value>Restart the sample if the graphics device was lost.</value></data>
+</root>

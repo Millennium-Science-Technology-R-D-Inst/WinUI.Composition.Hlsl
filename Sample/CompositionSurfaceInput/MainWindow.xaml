@@ -1,7 +1,6 @@
 <Window x:Class="SurfaceInputSample.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Composition surface input">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="Root" Padding="16" RowSpacing="12" Loaded="OnLoaded">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -10,26 +9,26 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Name="PickButton" Content="Capture a window or display" Click="OnPickClick" IsEnabled="False" />
-            <Button x:Name="StopButton" Content="Stop" Click="OnStopClick" IsEnabled="False" />
-            <Button x:Name="PatternButton" Content="Test pattern" Click="OnPatternClick" IsEnabled="False" />
-            <Button x:Name="EffectButton" Content="Switch to refraction" Click="OnEffectClick" IsEnabled="False" />
+            <Button x:Name="PickButton" x:Uid="PickButton" Click="OnPickClick" IsEnabled="False" />
+            <Button x:Name="LiveBackgroundButton" x:Uid="LiveBackgroundButton" Click="OnLiveBackgroundClick" IsEnabled="False" />
+            <Button x:Name="StopButton" x:Uid="StopButton" Click="OnStopClick" IsEnabled="False" />
+            <Button x:Name="PatternButton" x:Uid="PatternButton" Click="OnPatternClick" IsEnabled="False" />
+            <Button x:Name="EffectButton" x:Uid="EffectButton" Click="OnEffectClick" IsEnabled="False" />
         </StackPanel>
-        <TextBlock Grid.Row="1" TextWrapping="Wrap"
-            Text="Both panels use the same CompositionDrawingSurface. Right: explicit HLSL source, no XAML ImageBrush or backdrop sampling." />
+        <TextBlock x:Name="HelpText" x:Uid="HelpText" Grid.Row="1" TextWrapping="Wrap" />
         <Grid Grid.Row="2" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Grid RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <TextBlock Text="Raw texture" />
+                <TextBlock x:Name="RawLabel" x:Uid="RawLabel" />
                 <Grid x:Name="RawHost" Grid.Row="1" Background="Black" />
             </Grid>
             <Grid Grid.Column="1" RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <TextBlock x:Name="EffectLabel" Text="HLSL inversion" />
+                <TextBlock x:Name="EffectLabel" x:Uid="EffectLabel" />
                 <Grid x:Name="EffectHost" Grid.Row="1" Background="Black" />
             </Grid>
         </Grid>
-        <TextBlock x:Name="Status" Grid.Row="3" Text="Initializing..." TextWrapping="Wrap" />
+        <TextBlock x:Name="Status" x:Uid="Status" Grid.Row="3" TextWrapping="Wrap" />
     </Grid>
 </Window>
