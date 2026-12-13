@@ -1,4 +1,4 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include <cmath>
 
 #include "LiquidGlassMaterial.h"
@@ -329,22 +329,25 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 
 	void LiquidGlassMaterial::SourceBrush(Microsoft::UI::Composition::CompositionBrush const& value)
 	{
-		if (value == m_sourceBrush) return;
+		if (value == m_sourceBrush)
+			return;
+
 		if (value && value.Compositor() != m_backdropBrush.Compositor())
 			throw hresult_invalid_argument(L"The source belongs to another compositor.");
 
-		Microsoft::UI::Composition::CompositionBrush next = value ? value : m_backdropBrush;
-		Microsoft::UI::Composition::CompositionBrush previous = m_sourceBrush ? m_sourceBrush : m_backdropBrush;
+		Microsoft::UI::Composition::CompositionBrush const next = value ? value : m_backdropBrush;
 		m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", next);
 		try
 		{
-			m_postEffect.SetSource(L"RawBackdrop", next);
+			m_postEffect.EffectBrush().SetSourceParameter(L"RawBackdrop", next);
 		}
 		catch (...)
 		{
-			m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", previous);
+			m_blurHorizontalBrush.SetSourceParameter(L"Backdrop", m_sourceBrush ? m_sourceBrush : m_backdropBrush);
+
 			throw;
 		}
+
 		m_sourceBrush = value;
 	}
 
