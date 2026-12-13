@@ -1,5 +1,64 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -58,28 +117,76 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="SampleWindowTitle" xml:space="preserve"><value>合成表面输入示例</value></data>
-  <data name="PickButton.Content" xml:space="preserve"><value>捕获窗口或显示器</value></data>
-  <data name="LiveBackgroundButton.Content" xml:space="preserve"><value>捕获实时背景</value></data>
-  <data name="StopButton.Content" xml:space="preserve"><value>停止</value></data>
-  <data name="PatternButton.Content" xml:space="preserve"><value>测试图案</value></data>
-  <data name="EffectButton.Content" xml:space="preserve"><value>切换效果</value></data>
-  <data name="HelpText.Text" xml:space="preserve"><value>外部源模式使用左侧面板的纹理。切换到本地背景，即可测试重置液态玻璃的输入源。</value></data>
-  <data name="RawLabel.Text" xml:space="preserve"><value>原始纹理</value></data>
-  <data name="EffectLabel.Text" xml:space="preserve"><value>HLSL 反色</value></data>
-  <data name="Status.Text" xml:space="preserve"><value>正在初始化…</value></data>
-  <data name="EffectInvert" xml:space="preserve"><value>HLSL 反色</value></data>
-  <data name="EffectRefraction" xml:space="preserve"><value>HLSL 折射</value></data>
-  <data name="EffectGlassExternal" xml:space="preserve"><value>液态玻璃（外部源）</value></data>
-  <data name="EffectGlassLocal" xml:space="preserve"><value>液态玻璃（本地背景）</value></data>
-  <data name="UnsupportedTexture" xml:space="preserve"><value>不支持此输入纹理的尺寸或格式。</value></data>
-  <data name="PatternStatus" xml:space="preserve"><value>640 × 360 D3D11 测试纹理。可切换效果，也可选取实时捕获目标。</value></data>
-  <data name="NoDisplay" xml:space="preserve"><value>找不到示例窗口所在的显示器。</value></data>
-  <data name="LiveStart" xml:space="preserve"><value>实时背景：在这台显示器上将窗口拖到其他内容上方。点击「停止」结束捕获。</value></data>
-  <data name="CaptureSelected" xml:space="preserve"><value>正在捕获所选目标。调整目标尺寸或更改内容，即可测试实时更新。</value></data>
-  <data name="TargetClosed" xml:space="preserve"><value>捕获目标已关闭，已保留上一帧纹理。</value></data>
-  <data name="KeepOnDisplay" xml:space="preserve"><value>请将玻璃面板移回正在捕获的显示器。已保留上一帧纹理。</value></data>
-  <data name="LiveActive" xml:space="preserve"><value>实时背景已启用。点击「停止」结束捕获。</value></data>
-  <data name="CaptureStopped" xml:space="preserve"><value>捕获已停止，已保留上一帧纹理。</value></data>
-  <data name="RestartOnDeviceLoss" xml:space="preserve"><value>如果图形设备已丢失，请重启示例。</value></data>
+  <data name="SampleWindowTitle" xml:space="preserve">
+    <value>合成表面输入示例</value>
+  </data>
+  <data name="PickButton.Content" xml:space="preserve">
+    <value>捕获窗口或显示器</value>
+  </data>
+  <data name="LiveBackgroundButton.Content" xml:space="preserve">
+    <value>捕获实时背景</value>
+  </data>
+  <data name="StopButton.Content" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="PatternButton.Content" xml:space="preserve">
+    <value>测试图案</value>
+  </data>
+  <data name="EffectButton.Content" xml:space="preserve">
+    <value>切换效果</value>
+  </data>
+  <data name="HelpText.Text" xml:space="preserve">
+    <value>外部源模式使用左侧面板的纹理。切换到本地背景，即可测试重置液态玻璃的输入源。</value>
+  </data>
+  <data name="RawLabel.Text" xml:space="preserve">
+    <value>原始纹理</value>
+  </data>
+  <data name="EffectLabel.Text" xml:space="preserve">
+    <value>HLSL 反色</value>
+  </data>
+  <data name="Status.Text" xml:space="preserve">
+    <value>正在初始化…</value>
+  </data>
+  <data name="EffectInvert" xml:space="preserve">
+    <value>HLSL 反色</value>
+  </data>
+  <data name="EffectRefraction" xml:space="preserve">
+    <value>HLSL 折射</value>
+  </data>
+  <data name="EffectGlassExternal" xml:space="preserve">
+    <value>液态玻璃（外部源）</value>
+  </data>
+  <data name="EffectGlassLocal" xml:space="preserve">
+    <value>液态玻璃（本地背景）</value>
+  </data>
+  <data name="UnsupportedTexture" xml:space="preserve">
+    <value>不支持此输入纹理的尺寸或格式。</value>
+  </data>
+  <data name="PatternStatus" xml:space="preserve">
+    <value>640 × 360 D3D11 测试纹理。可切换效果，也可选取实时捕获目标。</value>
+  </data>
+  <data name="NoDisplay" xml:space="preserve">
+    <value>找不到示例窗口所在的显示器。</value>
+  </data>
+  <data name="LiveStart" xml:space="preserve">
+    <value>实时背景：在这台显示器上将窗口拖到其他内容上方。点击「停止」结束捕获。</value>
+  </data>
+  <data name="CaptureSelected" xml:space="preserve">
+    <value>正在捕获所选目标。调整目标尺寸或更改内容，即可测试实时更新。</value>
+  </data>
+  <data name="TargetClosed" xml:space="preserve">
+    <value>捕获目标已关闭，已保留上一帧纹理。</value>
+  </data>
+  <data name="KeepOnDisplay" xml:space="preserve">
+    <value>请将玻璃面板移回正在捕获的显示器。已保留上一帧纹理。</value>
+  </data>
+  <data name="LiveActive" xml:space="preserve">
+    <value>实时背景已启用。点击「停止」结束捕获。</value>
+  </data>
+  <data name="CaptureStopped" xml:space="preserve">
+    <value>捕获已停止，已保留上一帧纹理。</value>
+  </data>
+  <data name="RestartOnDeviceLoss" xml:space="preserve">
+    <value>如果图形设备已丢失，请重启示例。</value>
+  </data>
 </root>
