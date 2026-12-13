@@ -21,6 +21,19 @@ The built-in LiquidGlass shader is compiled at build time with the Visual C++/Wi
 public LiquidGlassMaterial(Compositor compositor);
 ```
 
+## External source
+
+Assign `SourceBrush` to use a `Microsoft.UI.Composition.CompositionBrush` from the same `Compositor` as the material. Both the sharp and blurred stages use that brush. Assign `null` to restore the default local Composition backdrop; changing the source does not recreate the output brush or reset its settings. The default is `null`.
+
+```csharp
+var material = new LiquidGlassMaterial(compositor);
+material.SourceBrush = compositor.CreateSurfaceBrush(sourceSurface);
+// Attach material.EffectBrush.Brush to a visual from the same compositor.
+// Later: material.SourceBrush = null;
+```
+
+The caller supplies and positions the image relative to the target visual, handles DPI and updates the source. The material does not capture the screen or access pixels behind the window. This input is on `LiquidGlassMaterial`, not a XAML property on `LiquidGlassBrush`. See the [Composition surface input sample](../../Sample/CompositionSurfaceInput).
+
 ## Properties
 
 `LiquidGlassMaterial` currently exposes 43 author-facing material parameters. They are also mirrored by `LiquidGlassBrush` as XAML dependency properties unless noted otherwise.

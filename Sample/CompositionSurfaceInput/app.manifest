@@ -11,5 +11,6 @@
     <activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="WinUI.Composition.Hlsl.HlslEffect" threadingModel="both" />
     <activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="WinUI.Composition.Hlsl.HlslComposition" threadingModel="both" />
     <activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="WinUI.Composition.Hlsl.HlslShaderLibrary" threadingModel="both" />
+    <activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="WinUI.Composition.Hlsl.LiquidGlassMaterial" threadingModel="both" />
   </file>
 </assembly>

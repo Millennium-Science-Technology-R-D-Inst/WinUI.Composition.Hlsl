@@ -9,6 +9,8 @@
     <ProjectName>CompositionSurfaceInput</ProjectName>
     <RootNamespace>SurfaceInputSample</RootNamespace>
     <DefaultLanguage>en-US</DefaultLanguage>
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
+    <ProjectPriIndexName>Application</ProjectPriIndexName>
     <MinimumVisualStudioVersion>18.8</MinimumVisualStudioVersion>
     <AppContainerApplication>false</AppContainerApplication>
     <AppxPackage>false</AppxPackage>
@@ -86,6 +88,11 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </ClInclude>
     <ClInclude Include="pch.h" />
+    <PRIResource Include="Strings\en-US\Resources.resw" />
+    <PRIResource Include="Strings\zh-CN\Resources.resw" />
+    <ClInclude Include="SampleResources.h" />
+    <ResourceCompile Include="SampleResources.rc" />
+    <Image Include="CompositionSurfaceInput.ico" />
     <ClInclude Include="XamlWorkaround.h" />
     <ClCompile Include="App.xaml.cpp">
       <DependentUpon>App.xaml</DependentUpon>

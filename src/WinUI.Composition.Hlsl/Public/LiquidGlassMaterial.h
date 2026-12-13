@@ -10,6 +10,8 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 		LiquidGlassMaterial(Microsoft::UI::Composition::Compositor const& compositor);
 		Hlsl::HlslEffectBrush EffectBrush() const { return m_effect; }
 		Hlsl::HlslEffectBrush PostProcessingEffectBrush() const { return m_postEffect; }
+		Microsoft::UI::Composition::CompositionBrush SourceBrush() const { return m_sourceBrush; }
+		void SourceBrush(Microsoft::UI::Composition::CompositionBrush const& value);
 		float BlurRadius() const { return m_BlurRadius; }
 		void BlurRadius(float value);
 		float RefractionStrength() const { return m_RefractionStrength; }
@@ -106,6 +108,8 @@ namespace winrt::WinUI::Composition::Hlsl::implementation
 		Hlsl::HlslEffectBrush m_postEffect{ nullptr };
 		Microsoft::UI::Composition::CompositionEffectBrush m_blurHorizontalBrush{ nullptr };
 		Microsoft::UI::Composition::CompositionEffectBrush m_blurVerticalBrush{ nullptr };
+		Microsoft::UI::Composition::CompositionBackdropBrush m_backdropBrush{ nullptr };
+		Microsoft::UI::Composition::CompositionBrush m_sourceBrush{ nullptr };
 		float m_BlurRadius{ 12.0f };
 		float m_RefractionStrength{ 24.0f };
 		float m_DispersionStrength{ 1.2f };
